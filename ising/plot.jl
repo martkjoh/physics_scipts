@@ -154,12 +154,11 @@ one panel per temperature); a different model only has to say what its
 values mean, which is what `make_movie_nr` below does. `legend`, if given, is
 one label per colour in `colormap`.
 """
-function make_movie(mov; file="vid.mp4", legend=nothing, 
+function make_movie(mov; file="vid.mp4", legend=nothing, titles=paneltitle.(mov.T),
                     compression=35, ncols=ceil(Int, sqrt(length(titles))))
     colormap=SPIN
     colorrange=(-1, 1)
     label = "Metropolis dynamics, L = $(mov.L)"
-    titles=paneltitle.(mov.T),
 
     nframes = size(mov.frames, 3)
     npanels = length(titles)
