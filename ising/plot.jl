@@ -158,18 +158,18 @@ one panel per temperature); a different model only has to say what its
 values mean, which is what `make_movie_nr` below does. `legend`, if given, is
 one label per colour in `colormap`.
 """
-function make_movie(mov; file="vid.mp4", legend=nothing, compression=35, ncols=1, include_title=false, nframes=nothing, colormap=SPIN)
-    colorrange=(-1, 1)
-    label = "Metropolis dynamics, L = $(mov.L)"
-    titles=paneltitle.(mov.T)
+function make_movie(mov; file="vid.mp4", legend=nothing, compression=35, 
+                    ncols=1, include_title=false, nframes=nothing, colormap=SPIN, 
+                    titles=paneltitle.(mov.T),colorrange=(-1, 1),
+                    label="Metropolis dynamics, L = $(mov.L)"
+                    )
 
     nframes = isnothing(nframes) ? size(mov.frames, 3) : nframes
-    println(nframes)
     npanels = length(titles)
     nrows = ceil(Int, npanels / ncols)
 
     fig = Figure(size = (220 * ncols + (legend === nothing ? 40 : 180), 220 * nrows + 60))
-    obs = map(eachindex(mov.T)) do k
+    obs = map(eachindex(titles)) do k
         row, col = (k - 1) ÷ ncols + 1, (k - 1) % ncols + 1
         title = include_title ? titles[k] : nothing
         ax = spinaxis(fig, (row, col), title)
@@ -182,7 +182,7 @@ function make_movie(mov; file="vid.mp4", legend=nothing, compression=35, ncols=1
         [PolyElement(color = c) for c in colormap], legend;
         framevisible = false, tellheight = false, patchsize = (14, 14), rowgap = 2)
 
-    # Label(fig[0, 1:ncols], label, fontsize = 14)
+    Label(fig[0, 1:ncols], label, fontsize = 14)
     rowgap!(fig.layout, 3)
     for r in 1:nrows rowsize!(fig.layout, r, Aspect(1, 1.0)) end
     resize_to_layout!(fig)
@@ -202,12 +202,13 @@ NR_ising_dynamics.jl. Same frame layout as the equilibrium movie, but the
 values are θ indices 1:4 — the four (σ^A, σ^B) states — rather than spins, so
 this passes the cyclic θ palette and one panel title per (J̃, K̃) point.
 """
-function make_movie_nr(mov; file = "nr_ising.mp4", ncols = ceil(Int, sqrt(length(mov.points))))
+function make_movie_nr(mov; file = "nr_ising.mp4", ncols = ceil(Int, sqrt(length(mov.points))), compression=35, nframes=nothing)
     make_movie(mov;
         file = file, colormap = THETA, colorrange = (1, 4), ncols = ncols,
-        titles = [L"\tilde{J} = %$J,\; \tilde{K} = %$K" for (J, K) in mov.points],
+        titles = [latexstring(@sprintf("\\tilde{J} = %.3f,\\; \\tilde{K} = %.3f", J, K)) for (J, K) in mov.points],
         label = "nonreciprocal Ising model, L = $(mov.L)",
-        legend = ["↑↑", "↑↓", "↓↓", "↓↑"])
+        legend = ["↑↑", "↑↓", "↓↓", "↓↑"],
+        compression=compression, nframes=nframes,include_title=true)
 end
 
 """
@@ -232,15 +233,15 @@ function main()
     # fig_critical(Ls, byL, colors)
     # fig_scaling(Ls, byL, colors)
     
-    mov = deserialize(joinpath(DATA, "frames.jls"))
-    fig_snapshots(mov; file="snapshotTC_inv.pdf", colormap=SPININV)
-    make_movie(mov; file="isingTC_short_inv.mp4", compression=20, nframes=100, colormap=SPININV)
+    # mov = deserialize(joinpath(DATA, "frames.jls"))
+    # fig_snapshots(mov; file="snapshotTC_inv.pdf", colormap=SPININV)
+    # make_movie(mov; file="isingTC_short_inv.mp4", compression=20, nframes=100, colormap=SPININV)
 
     # name = "nr_glau"
-    # name = "nr_kawa1"
+    name = "nr_kawa3"
 
-    # mov = load_runs(name)
-    # make_movie_nr(mov, file=name*".mp4", ncols=8)
+    mov = load_runs(name)
+    make_movie_nr(mov, file=name*".mp4", ncols=4, compression=30, nframes=nothing)
 
 end
 
