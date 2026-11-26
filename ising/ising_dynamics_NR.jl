@@ -233,9 +233,8 @@ function main()
         (6.0, 0.),  (6.0, 1.0), (6.0, 2.0), (6.0, 3.0),
     ]
 
-    n = 8
-    d1, d2 = 0.5, 0.25
-    points = reshape([(i,j) for i in ([1:n;] .* d1) for j in ([1:n;] .* d2)],n,n)
+    n = 4
+    points = reshape([(i,j) for i in LinRange(1.5,3,n) for j in LinRange(0,1,n)],n,n)
 
     # zero conservation laws
     L                = 2^8
@@ -245,11 +244,11 @@ function main()
     # make_movie_runs(points; L, nframes, sweeps_per_frame, dir="nr_glau", (dynamics!)=glauber!)
 
     # two conservation laws
-    L                = 2^7
-    nframes          = 500
+    L                = 2^8
+    nframes          = 1000
     sweeps_per_frame = 20_000
 
-    make_movie_runs(points; L, nframes, sweeps_per_frame, dir="nr_kawa1", (dynamics!)=kawasaki!)
+    make_movie_runs(points; L, nframes, sweeps_per_frame, dir="nr_kawa3", (dynamics!)=kawasaki!)
 end
 
 # test_NR.jl defines ISING_LOAD_ONLY to load the functions without running main().

@@ -10,3 +10,4 @@ data/*
 __pycache__/
 .vscode
 *.jls
+scripts/remote.log
